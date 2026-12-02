@@ -51,16 +51,15 @@ MAX_CONCURRENT_READS = int(get_setting("FASTAPI_MAX_CONCURRENT_READS", "30"))
 MAX_CONCURRENT_EXPORTS = int(get_setting("FASTAPI_MAX_CONCURRENT_EXPORTS", "5"))
 
 # ---------------------------------------------------------------------------
-# 0. Weekly Rotating Error Logger (fastapi-service/logs/errors-YYYY-Www.log)
+# 0. Daily Rotating Error Logger (fastapi-service/logs/errors-YYYY-MM-DD.log)
 # ---------------------------------------------------------------------------
 LOGS_DIR = Path("/tmp/logs") if os.environ.get("VERCEL") == "1" else (SERVICE_DIR / "logs")
 _log_lock = threading.Lock()
 
 
-def get_iso_week_key(dt: Optional[datetime] = None) -> str:
+def get_date_key(dt: Optional[datetime] = None) -> str:
     now = dt or datetime.now(timezone.utc)
-    iso_year, iso_week, _ = now.isocalendar()
-    return f"{iso_year}-W{iso_week:02d}"
+    return now.strftime("%Y-%m-%d")
 
 
 def log_major_error(
@@ -73,10 +72,10 @@ def log_major_error(
     meta: Optional[dict] = None,
 ):
     now = datetime.now(timezone.utc)
-    week_key = get_iso_week_key(now)
+    date_key = get_date_key(now)
     entry = {
         "timestamp": now.isoformat(),
-        "week": week_key,
+        "date": date_key,
         "level": level,
         "source": source,
         "statusCode": status_code,
@@ -94,7 +93,7 @@ def log_major_error(
     try:
         with _log_lock:
             LOGS_DIR.mkdir(parents=True, exist_ok=True)
-            with open(LOGS_DIR / f"errors-{week_key}.log", "a", encoding="utf-8") as f:
+            with open(LOGS_DIR / f"errors-{date_key}.log", "a", encoding="utf-8") as f:
                 f.write(line)
     except Exception as fs_err:
         print(f"[ErrorLogger] Failed writing to disk: {fs_err}")
