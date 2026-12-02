@@ -20,7 +20,9 @@ __pycache__/
 .vercel
 
 # Logs
+logs/
 *.log
+npm-debug.log*
 
 # OS & Editor
 .DS_Store
