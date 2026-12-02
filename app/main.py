@@ -36,7 +36,7 @@ JWT_ACCESS_SECRET = get_setting("JWT_ACCESS_SECRET", "dev-access-secret")
 FRONTEND_URL = get_setting("FRONTEND_URL", "http://localhost:5173")
 
 app = FastAPI(
-    title="CG TaskFlow Analytics, Search & Export Service",
+    title="CodeGeeks Tasks Analytics, Search & Export Service",
     version="1.0.0",
 )
 
@@ -108,7 +108,7 @@ def verify_board_access(conn, board_id: str, user_id: str):
 def root():
     return {
         "success": True,
-        "service": "CG TaskFlow FastAPI Analytics & Search",
+        "service": "CodeGeeks Tasks FastAPI Analytics & Search",
         "endpoints": {
             "health": "/api/analytics/health",
             "boardAnalytics": "/api/analytics/boards/{board_id}",
